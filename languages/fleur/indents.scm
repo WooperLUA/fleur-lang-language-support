@@ -1,0 +1,9 @@
+(block "{" @start "}" @end) @indent
+(when_expression "{" @start "}" @end) @indent
+(struct_declaration "{" @start "}" @end) @indent
+(struct_literal "{" @start "}" @end) @indent
+(map_literal "{" @start "}" @end) @indent
+(array_literal "[" @start "]" @end) @indent
+(arguments "(" @start ")" @end) @indent
+(parameters "(" @start ")" @end) @indent
+(parenthesized_expression "(" @start ")" @end) @indent

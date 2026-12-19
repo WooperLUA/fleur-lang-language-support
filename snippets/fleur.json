@@ -1,0 +1,162 @@
+{
+    "Struct declaration": {
+        "prefix": "struct",
+        "body": [
+            "struct ${1:Name} {",
+            "    ${2:field}: ${3:Type},",
+            "    ${4:field2}",
+            "}",
+            "$0"
+        ],
+        "description": "Declare a struct with comma-separated fields."
+    },
+    "Struct literal": {
+        "prefix": "newstruct",
+        "body": [
+            "${1:Name} { ${2:field}: ${3:value} }$0"
+        ],
+        "description": "Create a struct literal."
+    },
+    "Type alias": {
+        "prefix": "type",
+        "body": [
+            "type ${1:Name} = ${2:Type};$0"
+        ],
+        "description": "Declare a type alias for a type or union."
+    },
+    "Struct method": {
+        "prefix": "method",
+        "body": [
+            "${1:Struct}::${2:method}(${3:params})${4:: ${5:Type}} {",
+            "    $0",
+            "}"
+        ],
+        "description": "Declare an instance method for a struct."
+    },
+    "Struct constructor": {
+        "prefix": "constructor",
+        "body": [
+            "${1:Struct}::new(${2:params}) {",
+            "    return ${1:Struct} { ${3:field}: ${4:value} };",
+            "}"
+        ],
+        "description": "Declare the static ::new constructor of a struct."
+    },
+    "Function": {
+        "prefix": "func",
+        "body": [
+            "func ${1:name}(${2:params})${3:: ${4:Type}} {",
+            "    return ${5:value};",
+            "}"
+        ],
+        "description": "Declare a function that returns a value."
+    },
+    "Procedure": {
+        "prefix": "proc",
+        "body": [
+            "proc ${1:name}(${2:params}) {",
+            "    $0",
+            "}"
+        ],
+        "description": "Declare a procedure that does not return a value."
+    },
+    "Function lambda": {
+        "prefix": "funclambda",
+        "body": [
+            "func(${1:params}) ${2:expression}$0"
+        ],
+        "description": "Create an inline function lambda."
+    },
+    "Procedure lambda": {
+        "prefix": "proclambda",
+        "body": [
+            "proc(${1:params}) ${2:expression}$0"
+        ],
+        "description": "Create an inline procedure lambda."
+    },
+    "Variable": {
+        "prefix": "var",
+        "body": [
+            "var ${1:name} = ${2:value};$0"
+        ],
+        "description": "Declare a mutable variable."
+    },
+    "Constant": {
+        "prefix": "const",
+        "body": [
+            "const ${1:NAME} = ${2:value};$0"
+        ],
+        "description": "Declare an immutable constant."
+    },
+    "Set literal": {
+        "prefix": "setlit",
+        "body": [
+            "#[${1:value}]$0"
+        ],
+        "description": "Create a set literal with unique values."
+    },
+    "If statement": {
+        "prefix": "if",
+        "body": [
+            "if ${1:condition} {",
+            "    $2",
+            "} else {",
+            "    $0",
+            "}"
+        ],
+        "description": "Declare an if/else block."
+    },
+    "When statement": {
+        "prefix": "when",
+        "body": [
+            "when ${1:value} {",
+            "    ${2:case1}, ${3:case2} => {",
+            "        $4",
+            "    }",
+            "    ${5:condition} => {",
+            "        $6",
+            "    }",
+            "    else => {",
+            "        $0",
+            "    }",
+            "}"
+        ],
+        "description": "Match a value against comma-separated values, guards and an else case."
+    },
+    "For loop": {
+        "prefix": "for",
+        "body": [
+            "for ${1:item} in ${2:iterable} {",
+            "    $0",
+            "}"
+        ],
+        "description": "Iterate over an Array, Set, Map, Struct, String or Range."
+    },
+    "While loop": {
+        "prefix": "while",
+        "body": [
+            "while ${1:condition} {",
+            "    $0",
+            "}"
+        ],
+        "description": "Repeat a block while a condition is true."
+    },
+    "Try catch": {
+        "prefix": "try",
+        "body": [
+            "try {",
+            "    $1",
+            "} catch ${2:err} {",
+            "    $0",
+            "}"
+        ],
+        "description": "Handle errors thrown inside a block."
+    },
+    "Import": {
+        "prefix": "import",
+        "body": [
+            "import [${1:Name}] in \"${2:./file.flr}\";$0"
+        ],
+        "description": "Import public names from another Fleur file."
+    }
+}

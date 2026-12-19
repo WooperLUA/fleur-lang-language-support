@@ -1,0 +1,18 @@
+id = "fleur"
+name = "Fleur"
+version = "0.2.0"
+schema_version = 1
+authors = ["Wooper"]
+description = "Fleur language support: syntax highlighting, snippets, completion, hover, signature help, go to definition, document symbols and diagnostics."
+snippets = ["./snippets/fleur.json"]
+
+[grammars.fleur]
+repository = "file:///C:/Users/under/Programming/typescript/fleur-lang-language-support/.grammar-repo"
+rev = "b76c542d8cdcf5c7048faed42757ee9d5875e690"
+
+[language_servers.fleur-lsp]
+name = "Fleur Language Server"
+languages = ["Fleur"]
+
+[language_servers.fleur-lsp.language_ids]
+Fleur = "fleur"

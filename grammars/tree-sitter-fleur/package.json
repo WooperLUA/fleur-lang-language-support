@@ -1,0 +1,14 @@
+{
+  "name": "tree-sitter-fleur",
+  "version": "0.1.0",
+  "description": "Tree-sitter grammar for the Fleur programming language",
+  "license": "MIT",
+  "keywords": [
+    "tree-sitter",
+    "parser",
+    "fleur"
+  ],
+  "devDependencies": {
+    "tree-sitter-cli": "^0.25.0"
+  }
+}
