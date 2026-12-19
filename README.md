@@ -1,6 +1,6 @@
 # Fleur for Zed
 
-A [Zed](https://zed.dev) extension for the [Fleur](https://wooperlua.github.io/fleur-lang/) programming language (`.flr` files).
+A [Zed](https://zed.dev) extension for the [Fleur](https://github.com/WooperLUA/fleur-lang) programming language (`.flr` files).
 
 It combines a tree-sitter grammar (syntax highlighting, brackets, indentation, outline, text objects) with a TypeScript language server (completion, hover, signature help, go to definition, document symbols, formatting and diagnostics).
 
