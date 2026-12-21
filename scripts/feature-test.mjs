@@ -297,6 +297,14 @@ const setCompletion = await request('textDocument/completion', {
 check('set completion includes new collection methods', ['shuffle', 'split', 'slip'].every((name) =>
     setCompletion?.some((item) => item.label === name)
 ));
+check(
+    'array and set map completions document the optional index callback',
+    ['map', 'mapped'].every((name) => {
+        const arrayItem = arrayCompletion?.find((item) => item.label === name);
+        const setItem = setCompletion?.find((item) => item.label === name);
+        return [arrayItem, setItem].every((item) => item?.documentation?.value?.includes('index'));
+    })
+);
 const ffiCompletion = await request('textDocument/completion', {
     textDocument: { uri: modernUri },
     position: { line: 30, character: 5 }

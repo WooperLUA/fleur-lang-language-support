@@ -9566,8 +9566,8 @@ var arrayInstance = [
   method("grouped", "size: Number", "Array", "Returns a new array split into sub-arrays of `size`."),
   method("empty", "", "Boolean", "Returns true when the array has no elements."),
   method("collect", "value: Any, keep_idx?: Boolean", "Array", "Returns every occurrence of `value`, optionally paired with its index."),
-  method("map", "func: Function", "Array", "Replaces every element with `func(element)` in place."),
-  method("mapped", "func: Function", "Array", "Returns a new array with every element replaced by `func(element)`."),
+  method("map", "func: Function", "Array", "Replaces every element with `func(element, index?)` in place. The callback may take an optional second index parameter."),
+  method("mapped", "func: Function", "Array", "Returns a new array with every element replaced by `func(element, index?)`. The callback may take an optional second index parameter."),
   method("filter", "predicate: Function", "Array", "Keeps elements for which `predicate(element)` is true, in place."),
   method("filtered", "predicate: Function", "Array", "Returns a new array with elements matching `predicate`.")
 ];
@@ -9599,8 +9599,8 @@ var setInstance = [
   method("group", "size: Number", "Set", "Splits the set in place into sub-sets of `size`."),
   method("grouped", "size: Number", "Set", "Returns a new set split into sub-sets of `size`."),
   method("empty", "", "Boolean", "Returns true when the set has no elements."),
-  method("map", "func: Function", "Set", "Replaces every element with `func(element)` in place and removes duplicates."),
-  method("mapped", "func: Function", "Set", "Returns a new set with every element replaced by `func(element)`."),
+  method("map", "func: Function", "Set", "Replaces every element with `func(element, index?)` in place and removes duplicates. The callback may take an optional second index parameter."),
+  method("mapped", "func: Function", "Set", "Returns a new set with every element replaced by `func(element, index?)`. The callback may take an optional second index parameter."),
   method("filter", "predicate: Function", "Set", "Keeps elements for which `predicate(element)` is true, in place."),
   method("filtered", "predicate: Function", "Set", "Returns a new set with elements matching `predicate`.")
 ];
