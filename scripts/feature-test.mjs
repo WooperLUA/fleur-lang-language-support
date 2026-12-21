@@ -214,7 +214,10 @@ const modernLines = [
     'str::',
     'unique::',
     'ffi::',
-    'ffi.'
+    'ffi.',
+    'const exponent = math::exp(1);',
+    'const parsed = math::int("0x10") + math::float("1.24");',
+    'math::'
 ];
 const modernUri = 'file:///C:/tmp/fleur-modern.flr';
 send({
@@ -306,6 +309,21 @@ const ffiPropertyCompletion = await request('textDocument/completion', {
     position: { line: 31, character: 4 }
 });
 check('ffi property completion includes suffix', ffiPropertyCompletion?.some((item) => item.label === 'suffix'));
+const expHover = await request('textDocument/hover', {
+    textDocument: { uri: modernUri },
+    position: { line: 32, character: 24 }
+});
+check('math::exp hover shows its signature', expHover?.contents?.value?.includes('math::exp(x: Number): Number'));
+const intHover = await request('textDocument/hover', {
+    textDocument: { uri: modernUri },
+    position: { line: 33, character: 22 }
+});
+check('math::int hover accepts Number or String', intHover?.contents?.value?.includes('math::int(x: Number|String): Number'));
+const mathCompletion = await request('textDocument/completion', {
+    textDocument: { uri: modernUri },
+    position: { line: 34, character: 6 }
+});
+check('math completion includes exp', mathCompletion?.some((item) => item.label === 'exp'));
 
 const formatUri = 'file:///C:/tmp/fleur-format.flr';
 const messyDocument = [

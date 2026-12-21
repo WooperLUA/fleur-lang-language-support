@@ -9704,10 +9704,11 @@ var CORE_MODULES = {
     method("acos", "x: Number", "Number", "Returns the inverse cosine of `x` in radians."),
     method("asin", "x: Number", "Number", "Returns the inverse sine of `x` in radians."),
     method("atan", "x: Number", "Number", "Returns the inverse tangent of `x` in radians."),
-    method("float", "x: Number", "Number", "Formats `x` to one decimal place."),
-    method("int", "x: Number", "Number", "Truncates the decimals of `x`."),
+    method("float", "x: Number|String", "Number", "Formats a number or numeric string `x` to one decimal place."),
+    method("int", "x: Number|String", "Number", "Truncates the decimals of a number, or parses a numeric string `x` into an integer."),
     method("clamp", "x: Number, range: Range", "Number", "Clamps `x` to the bounds of `range`."),
-    method("sum", "ds: Array|Set|Range", "Number", "Sums an Array, Set or Range. Array and Set elements must all be numbers."),
+    method("sum", "ds: Array|Set|Range", "Number", "Sums a numeric Array, Set or Range. Array and Set elements must all be numbers."),
+    method("exp", "x: Number", "Number", "Returns `e` raised to the power of `x`."),
     method("length", "x: Number", "Number", "Returns the number of digits in `x`, ignoring the decimal point.")
   ], [
     property("PI", "Number", "The ratio of a circle circumference to its diameter."),
