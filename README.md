@@ -67,6 +67,54 @@ Diagnostics can be disabled through the language server settings:
 }
 ```
 
+Real Fleur parser errors are reported by running the Fleur CLI against the current buffer. By default the server invokes `fleur check --json --stdin <file>` on open/change (debounced, with the unsaved buffer on stdin). `check` only lexes and parses the file, so it does not execute your program or trigger side effects. The built-in diagnostics remain available as a fallback when the CLI is not found.
+
+```json
+{
+  "lsp": {
+    "fleur-lsp": {
+      "settings": {
+        "fleur": {
+          "diagnostics": { "enabled": true },
+          "checker": {
+            "enabled": true,
+            "command": "fleur",
+            "args": ["check", "--json", "--stdin"],
+            "timeoutMs": 5000,
+            "debounceMs": 300
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+If you run Fleur from a source checkout instead of an installed `fleur` binary, point the checker at Bun:
+
+```json
+{
+  "lsp": {
+    "fleur-lsp": {
+      "settings": {
+        "fleur": {
+          "checker": {
+            "command": "bun",
+            "args": [
+              "run",
+              "C:/path/to/fleur-lang/index.ts",
+              "check",
+              "--json",
+              "--stdin"
+            ]
+          }
+        }
+      }
+    }
+  }
+}
+```
+
 ## Development
 
 ```sh

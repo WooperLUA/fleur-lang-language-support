@@ -3081,7 +3081,7 @@ var require_main = __commonJS({
     exports2.createMessageConnection = exports2.createServerSocketTransport = exports2.createClientSocketTransport = exports2.createServerPipeTransport = exports2.createClientPipeTransport = exports2.generateRandomPipeName = exports2.StreamMessageWriter = exports2.StreamMessageReader = exports2.SocketMessageWriter = exports2.SocketMessageReader = exports2.PortMessageWriter = exports2.PortMessageReader = exports2.IPCMessageWriter = exports2.IPCMessageReader = void 0;
     var ril_1 = require_ril();
     ril_1.default.install();
-    var path = require("path");
+    var path2 = require("path");
     var os = require("os");
     var crypto_1 = require("crypto");
     var net_1 = require("net");
@@ -3217,9 +3217,9 @@ var require_main = __commonJS({
       }
       let result;
       if (XDG_RUNTIME_DIR) {
-        result = path.join(XDG_RUNTIME_DIR, `vscode-ipc-${randomSuffix}.sock`);
+        result = path2.join(XDG_RUNTIME_DIR, `vscode-ipc-${randomSuffix}.sock`);
       } else {
-        result = path.join(os.tmpdir(), `vscode-${randomSuffix}.sock`);
+        result = path2.join(os.tmpdir(), `vscode-${randomSuffix}.sock`);
       }
       const limit = safeIpcPathLengths.get(process.platform);
       if (limit !== void 0 && result.length > limit) {
@@ -8309,7 +8309,7 @@ var require_files = __commonJS({
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.resolveModulePath = exports2.FileSystem = exports2.resolveGlobalYarnPath = exports2.resolveGlobalNodePath = exports2.resolve = exports2.uriToFilePath = void 0;
     var url = require("url");
-    var path = require("path");
+    var path2 = require("path");
     var fs2 = require("fs");
     var child_process_1 = require("child_process");
     function uriToFilePath(uri) {
@@ -8328,7 +8328,7 @@ var require_files = __commonJS({
           segments.shift();
         }
       }
-      return path.normalize(segments.join("/"));
+      return path2.normalize(segments.join("/"));
     }
     exports2.uriToFilePath = uriToFilePath;
     function isWindows() {
@@ -8359,7 +8359,7 @@ var require_files = __commonJS({
         Object.keys(env).forEach((key) => newEnv[key] = env[key]);
         if (nodePath2 && fs2.existsSync(nodePath2)) {
           if (newEnv[nodePathKey]) {
-            newEnv[nodePathKey] = nodePath2 + path.delimiter + newEnv[nodePathKey];
+            newEnv[nodePathKey] = nodePath2 + path2.delimiter + newEnv[nodePathKey];
           } else {
             newEnv[nodePathKey] = nodePath2;
           }
@@ -8432,9 +8432,9 @@ var require_files = __commonJS({
         }
         if (prefix.length > 0) {
           if (isWindows()) {
-            return path.join(prefix, "node_modules");
+            return path2.join(prefix, "node_modules");
           } else {
-            return path.join(prefix, "lib", "node_modules");
+            return path2.join(prefix, "lib", "node_modules");
           }
         }
         return void 0;
@@ -8474,7 +8474,7 @@ var require_files = __commonJS({
           try {
             let yarn = JSON.parse(line);
             if (yarn.type === "log") {
-              return path.join(yarn.data, "node_modules");
+              return path2.join(yarn.data, "node_modules");
             }
           } catch (e) {
           }
@@ -8504,17 +8504,17 @@ var require_files = __commonJS({
       FileSystem2.isCaseSensitive = isCaseSensitive;
       function isParent(parent, child) {
         if (isCaseSensitive()) {
-          return path.normalize(child).indexOf(path.normalize(parent)) === 0;
+          return path2.normalize(child).indexOf(path2.normalize(parent)) === 0;
         } else {
-          return path.normalize(child).toLowerCase().indexOf(path.normalize(parent).toLowerCase()) === 0;
+          return path2.normalize(child).toLowerCase().indexOf(path2.normalize(parent).toLowerCase()) === 0;
         }
       }
       FileSystem2.isParent = isParent;
     })(FileSystem || (exports2.FileSystem = FileSystem = {}));
     function resolveModulePath(workspaceRoot, moduleName, nodePath2, tracer) {
       if (nodePath2) {
-        if (!path.isAbsolute(nodePath2)) {
-          nodePath2 = path.join(workspaceRoot, nodePath2);
+        if (!path2.isAbsolute(nodePath2)) {
+          nodePath2 = path2.join(workspaceRoot, nodePath2);
         }
         return resolve2(moduleName, nodePath2, nodePath2, tracer).then((value) => {
           if (FileSystem.isParent(nodePath2, value)) {
@@ -9531,8 +9531,8 @@ function method(name, params, returnType, description, isStatic = false) {
 function property(name, type, description) {
   return { name, type, description };
 }
-function module2(path, description, methods, properties = [], substructs = []) {
-  return { path, description, methods, properties, substructs };
+function module2(path2, description, methods, properties = [], substructs = []) {
+  return { path: path2, description, methods, properties, substructs };
 }
 
 // server/src/data/builtins.ts
@@ -9994,9 +9994,9 @@ var MODULES = {
   ...SYSTEM_MODULES,
   ...META_MODULES
 };
-var MODULE_NAMES = Object.keys(MODULES).filter((path) => !path.includes("."));
-function getModuleMethod(path, name) {
-  return MODULES[path]?.methods.find((entry) => entry.name === name);
+var MODULE_NAMES = Object.keys(MODULES).filter((path2) => !path2.includes("."));
+function getModuleMethod(path2, name) {
+  return MODULES[path2]?.methods.find((entry) => entry.name === name);
 }
 
 // server/src/analysis/resolve.ts
@@ -11151,6 +11151,196 @@ function clearDocumentModel(uri) {
   } else {
     cache.clear();
   }
+}
+
+// server/src/checker.ts
+var import_node_child_process = require("node:child_process");
+var import_node_fs = require("node:fs");
+var path = __toESM(require("node:path"));
+var DEFAULT_CHECKER_OPTIONS = {
+  enabled: true,
+  command: "fleur",
+  args: ["check", "--json", "--stdin"],
+  timeoutMs: 5e3,
+  debounceMs: 300
+};
+var MAX_OUTPUT_BYTES = 1024 * 1024;
+function readString(value) {
+  return typeof value === "string" && value.trim().length > 0 ? value : void 0;
+}
+function readArgs(value) {
+  if (!Array.isArray(value) || !value.every((entry) => typeof entry === "string")) {
+    return void 0;
+  }
+  return value;
+}
+function resolveCheckerOptions(raw) {
+  const source = raw && typeof raw === "object" ? raw : {};
+  const timeout = typeof source.timeoutMs === "number" && Number.isFinite(source.timeoutMs) ? Math.min(6e4, Math.max(250, Math.round(source.timeoutMs))) : DEFAULT_CHECKER_OPTIONS.timeoutMs;
+  const debounce = typeof source.debounceMs === "number" && Number.isFinite(source.debounceMs) ? Math.min(5e3, Math.max(0, Math.round(source.debounceMs))) : DEFAULT_CHECKER_OPTIONS.debounceMs;
+  return {
+    enabled: typeof source.enabled === "boolean" ? source.enabled : DEFAULT_CHECKER_OPTIONS.enabled,
+    command: readString(source.command) ?? DEFAULT_CHECKER_OPTIONS.command,
+    args: readArgs(source.args) ?? [...DEFAULT_CHECKER_OPTIONS.args],
+    timeoutMs: timeout,
+    debounceMs: debounce
+  };
+}
+function startCheck(options, filePath, text) {
+  let child;
+  let settled = false;
+  let cancelled = false;
+  let timer;
+  const promise = new Promise((resolve2) => {
+    const finish = (result) => {
+      if (settled) {
+        return;
+      }
+      settled = true;
+      if (timer) {
+        clearTimeout(timer);
+        timer = void 0;
+      }
+      resolve2(result);
+    };
+    try {
+      const directory = path.dirname(filePath);
+      child = (0, import_node_child_process.spawn)(options.command, [...options.args, filePath], {
+        ...(0, import_node_fs.existsSync)(directory) ? { cwd: directory } : {},
+        stdio: ["pipe", "pipe", "pipe"],
+        windowsHide: true
+      });
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : String(error);
+      const code = error?.code;
+      finish(code === "ENOENT" ? { kind: "unavailable", detail } : { kind: "invalid-output", detail });
+      return;
+    }
+    let stdout = "";
+    let stderr = "";
+    let outputBytes = 0;
+    const append = (chunk, target) => {
+      outputBytes += chunk.length;
+      if (outputBytes > MAX_OUTPUT_BYTES) {
+        child?.kill();
+        finish({ kind: "invalid-output", detail: "checker output exceeded 1 MB" });
+        return;
+      }
+      if (target === "stdout") {
+        stdout += chunk.toString("utf8");
+      } else {
+        stderr += chunk.toString("utf8");
+      }
+    };
+    child.stdout.on("data", (chunk) => append(chunk, "stdout"));
+    child.stderr.on("data", (chunk) => append(chunk, "stderr"));
+    child.stdin.on("error", () => {
+    });
+    child.on("error", (error) => {
+      if (cancelled) {
+        finish({ kind: "cancelled" });
+        return;
+      }
+      finish(error.code === "ENOENT" ? { kind: "unavailable", detail: error.message } : { kind: "invalid-output", detail: error.message });
+    });
+    child.on("close", () => {
+      if (cancelled) {
+        finish({ kind: "cancelled" });
+        return;
+      }
+      finish(parseCheckerOutput(stdout, stderr));
+    });
+    timer = setTimeout(() => {
+      timer = void 0;
+      child?.kill();
+      finish({ kind: "timeout" });
+    }, options.timeoutMs);
+    try {
+      child.stdin.end(text, "utf8");
+    } catch {
+    }
+  });
+  return {
+    promise,
+    cancel() {
+      cancelled = true;
+      if (timer) {
+        clearTimeout(timer);
+        timer = void 0;
+      }
+      if (child && !settled) {
+        child.kill();
+      }
+    }
+  };
+}
+function parseCheckerOutput(stdout, stderr) {
+  const json = readJsonResult(stdout) ?? readJsonResult(stderr);
+  if (json) {
+    return json;
+  }
+  const pretty = parsePrettyError(stderr) ?? parsePrettyError(stdout);
+  if (pretty) {
+    return pretty;
+  }
+  const detail = (stderr.trim() || stdout.trim() || "checker produced no output").slice(0, 500);
+  return { kind: "invalid-output", detail };
+}
+function readJsonResult(output) {
+  const trimmed = output.trim();
+  if (!trimmed) {
+    return void 0;
+  }
+  const candidates = [trimmed, ...trimmed.split(/\r?\n/).map((line) => line.trim()).reverse()];
+  for (const candidate of candidates) {
+    if (!candidate.startsWith("{")) {
+      continue;
+    }
+    try {
+      const value = JSON.parse(candidate);
+      if (value && typeof value === "object" && typeof value.ok === "boolean") {
+        if (value.ok) {
+          return { kind: "ok" };
+        }
+        if (value.error && typeof value.error.message === "string") {
+          return {
+            kind: "error",
+            error: {
+              type: typeof value.error.type === "string" ? value.error.type : "Error",
+              message: value.error.message,
+              line: typeof value.error.line === "number" ? value.error.line : null,
+              column: typeof value.error.column === "number" ? value.error.column : null,
+              file: typeof value.error.file === "string" ? value.error.file : null,
+              metadata: typeof value.error.metadata === "string" ? value.error.metadata : null
+            }
+          };
+        }
+        return { kind: "invalid-output", detail: candidate.slice(0, 300) };
+      }
+    } catch {
+    }
+  }
+  return void 0;
+}
+var ANSI_PATTERN = /\x1b\[[0-9;]*m/g;
+function parsePrettyError(output) {
+  const clean = output.replace(ANSI_PATTERN, "");
+  const header = /LysError\s*\[([^\]]+)\]\s*:\s*(.+)/.exec(clean);
+  if (!header) {
+    return void 0;
+  }
+  const location = /-->\s*(.+?):(\d+):(\d+)\s*$/m.exec(clean);
+  return {
+    kind: "error",
+    error: {
+      type: header[1].trim(),
+      message: header[2].trim(),
+      line: location ? Number(location[2]) : null,
+      column: location ? Number(location[3]) : null,
+      file: location ? location[1].trim() : null,
+      metadata: null
+    }
+  };
 }
 
 // server/src/providers/context.ts
@@ -12971,6 +13161,13 @@ function formatParameter4(parameter) {
 var connection = (0, import_node.createConnection)(import_node.ProposedFeatures.all);
 var documents = new import_node.TextDocuments(TextDocument);
 var diagnosticsEnabled = true;
+var checkerOptions = resolveCheckerOptions(void 0);
+var checkerUnavailable = false;
+var checkerResults = /* @__PURE__ */ new Map();
+var checkerTimers = /* @__PURE__ */ new Map();
+var checkerRuns = /* @__PURE__ */ new Map();
+var checkerGenerations = /* @__PURE__ */ new Map();
+var loggedCheckerIssues = /* @__PURE__ */ new Set();
 function readDiagnosticsSetting(settings) {
   if (!settings || typeof settings !== "object") {
     return void 0;
@@ -12978,6 +13175,29 @@ function readDiagnosticsSetting(settings) {
   const value = settings;
   const candidates = [value.fleur?.diagnostics?.enabled, value.diagnostics?.enabled];
   return candidates.find((candidate) => typeof candidate === "boolean");
+}
+function readCheckerSetting(settings) {
+  if (!settings || typeof settings !== "object") {
+    return { present: false, value: void 0 };
+  }
+  const value = settings;
+  if (value.fleur && typeof value.fleur === "object" && "checker" in value.fleur) {
+    return { present: true, value: value.fleur.checker };
+  }
+  if ("checker" in value) {
+    return { present: true, value: value.checker };
+  }
+  return { present: false, value: void 0 };
+}
+function sameCheckerOptions(left, right) {
+  return left.enabled === right.enabled && left.command === right.command && left.timeoutMs === right.timeoutMs && left.debounceMs === right.debounceMs && left.args.length === right.args.length && left.args.every((arg, index) => arg === right.args[index]);
+}
+function logCheckerIssue(key, message) {
+  if (loggedCheckerIssues.has(key)) {
+    return;
+  }
+  loggedCheckerIssues.add(key);
+  connection.console.info(`[fleur] ${message}`);
 }
 var completionProvider = new FleurCompletionProvider();
 var hoverProvider = new FleurHoverProvider();
@@ -12988,6 +13208,10 @@ connection.onInitialize((params) => {
   const enabled = readDiagnosticsSetting(params.initializationOptions);
   if (enabled !== void 0) {
     diagnosticsEnabled = enabled;
+  }
+  const checker = readCheckerSetting(params.initializationOptions);
+  if (checker.present) {
+    checkerOptions = resolveCheckerOptions(checker.value);
   }
   return {
     capabilities: {
@@ -13164,33 +13388,202 @@ function toLspSymbol(symbol) {
     children: symbol.children.map(toLspSymbol)
   };
 }
+function toLspDiagnostic(entry) {
+  return {
+    range: toLspRange(entry.range),
+    message: entry.message,
+    severity: entry.severity,
+    source: entry.source
+  };
+}
+function rangesOverlap(left, right) {
+  if (left.end.line < right.start.line || right.end.line < left.start.line) {
+    return false;
+  }
+  if (left.start.line === left.end.line && right.start.line === right.end.line) {
+    return left.start.character <= right.end.character && right.start.character <= left.end.character;
+  }
+  return true;
+}
+function checkerErrorToDiagnostics(document, error) {
+  const lines = document.getText().split(/\r\n|\r|\n/);
+  const lineIndex = error.line !== null && error.line > 0 ? Math.min(error.line - 1, Math.max(0, lines.length - 1)) : 0;
+  const lineText = lines[lineIndex] ?? "";
+  const requestedCharacter = error.column !== null && error.column > 0 ? error.column - 1 : 0;
+  const startCharacter = Math.min(Math.max(0, requestedCharacter), lineText.length);
+  const token = /^[A-Za-z_][A-Za-z0-9_]*|^\d+(?:\.\d+)?|^\S/.exec(lineText.slice(startCharacter));
+  const endCharacter = token ? Math.min(lineText.length, startCharacter + token[0].length) : startCharacter;
+  let message = error.message.replace(/\s+at line \d+, column \d+\.?$/, "").trim() || error.message.trim();
+  if (error.metadata) {
+    message = `${message} (${error.metadata})`;
+  }
+  return [{
+    range: {
+      start: { line: lineIndex, character: startCharacter },
+      end: { line: lineIndex, character: endCharacter }
+    },
+    message,
+    severity: 1,
+    source: "fleur",
+    code: error.type
+  }];
+}
+function documentFilePath(uri) {
+  try {
+    const parsed = Uri.parse(uri);
+    return parsed.scheme === "file" ? parsed.fsPath : void 0;
+  } catch {
+    return void 0;
+  }
+}
 function publishDiagnostics(uri) {
   const document = documents.get(uri);
   if (!document || !diagnosticsEnabled) {
     connection.sendDiagnostics({ uri, diagnostics: [] });
     return;
   }
-  const diagnostics = computeDiagnostics(toShimDocument(document)).map((entry) => ({
-    range: toLspRange(entry.range),
-    message: entry.message,
-    severity: entry.severity,
-    source: entry.source
-  }));
+  const builtIn = computeDiagnostics(toShimDocument(document)).map(toLspDiagnostic);
+  const external = checkerResults.get(uri) ?? [];
+  const diagnostics = external.length === 0 ? builtIn : [
+    ...external,
+    ...builtIn.filter((entry) => !external.some((checked) => rangesOverlap(checked.range, entry.range)))
+  ];
   connection.sendDiagnostics({ uri, diagnostics });
 }
-documents.onDidOpen((event) => publishDiagnostics(event.document.uri));
-documents.onDidChangeContent((event) => publishDiagnostics(event.document.uri));
+function invalidateChecker(uri) {
+  const timer = checkerTimers.get(uri);
+  if (timer) {
+    clearTimeout(timer);
+    checkerTimers.delete(uri);
+  }
+  const run = checkerRuns.get(uri);
+  if (run) {
+    run.cancel();
+    checkerRuns.delete(uri);
+  }
+  const generation = (checkerGenerations.get(uri) ?? 0) + 1;
+  checkerGenerations.set(uri, generation);
+  return generation;
+}
+function clearCheckerState(uri) {
+  invalidateChecker(uri);
+  checkerResults.delete(uri);
+}
+function scheduleChecker(document) {
+  const uri = document.uri;
+  const generation = invalidateChecker(uri);
+  checkerResults.delete(uri);
+  if (!checkerOptions.enabled || checkerUnavailable || !diagnosticsEnabled) {
+    return;
+  }
+  const filePath = documentFilePath(uri);
+  if (!filePath) {
+    return;
+  }
+  const version = document.version;
+  const timer = setTimeout(() => {
+    checkerTimers.delete(uri);
+    const current = documents.get(uri);
+    if (!current || current.version !== version || checkerGenerations.get(uri) !== generation) {
+      return;
+    }
+    if (!checkerOptions.enabled || checkerUnavailable || !diagnosticsEnabled) {
+      return;
+    }
+    const run = startCheck(checkerOptions, filePath, current.getText());
+    checkerRuns.set(uri, run);
+    void run.promise.then((result) => {
+      if (checkerRuns.get(uri) === run) {
+        checkerRuns.delete(uri);
+      }
+      if (checkerGenerations.get(uri) !== generation) {
+        return;
+      }
+      const latest = documents.get(uri);
+      if (!latest || latest.version !== version) {
+        return;
+      }
+      switch (result.kind) {
+        case "ok":
+          checkerResults.delete(uri);
+          publishDiagnostics(uri);
+          break;
+        case "error":
+          checkerResults.set(uri, checkerErrorToDiagnostics(latest, result.error));
+          publishDiagnostics(uri);
+          break;
+        case "unavailable":
+          checkerUnavailable = true;
+          checkerResults.delete(uri);
+          logCheckerIssue(
+            "unavailable",
+            `External checker command '${checkerOptions.command}' was not found; using built-in diagnostics. Configure fleur.checker in the LSP settings to enable Fleur parser diagnostics.`
+          );
+          publishDiagnostics(uri);
+          break;
+        case "timeout":
+          checkerResults.delete(uri);
+          logCheckerIssue("timeout", `External checker timed out after ${checkerOptions.timeoutMs} ms.`);
+          publishDiagnostics(uri);
+          break;
+        case "invalid-output":
+          checkerResults.delete(uri);
+          logCheckerIssue(
+            `invalid:${result.detail}`,
+            `External checker produced unreadable output: ${result.detail}`
+          );
+          publishDiagnostics(uri);
+          break;
+        case "cancelled":
+          break;
+      }
+    });
+  }, checkerOptions.debounceMs);
+  checkerTimers.set(uri, timer);
+}
+documents.onDidOpen((event) => {
+  scheduleChecker(event.document);
+  publishDiagnostics(event.document.uri);
+});
+documents.onDidChangeContent((event) => {
+  scheduleChecker(event.document);
+  publishDiagnostics(event.document.uri);
+});
 documents.onDidClose((event) => {
+  clearCheckerState(event.document.uri);
   clearDocumentModel(Uri.parse(event.document.uri));
   connection.sendDiagnostics({ uri: event.document.uri, diagnostics: [] });
 });
 connection.onDidChangeConfiguration((change) => {
+  let changed = false;
   const enabled = readDiagnosticsSetting(change.settings);
-  if (enabled === void 0 || enabled === diagnosticsEnabled) {
+  if (enabled !== void 0 && enabled !== diagnosticsEnabled) {
+    diagnosticsEnabled = enabled;
+    changed = true;
+  }
+  const checker = readCheckerSetting(change.settings);
+  if (checker.present) {
+    const nextChecker = resolveCheckerOptions(checker.value);
+    if (!sameCheckerOptions(checkerOptions, nextChecker)) {
+      checkerOptions = nextChecker;
+      checkerUnavailable = false;
+      loggedCheckerIssues.clear();
+      changed = true;
+      for (const document of documents.all()) {
+        invalidateChecker(document.uri);
+        checkerResults.delete(document.uri);
+      }
+    }
+  }
+  if (!changed) {
     return;
   }
-  diagnosticsEnabled = enabled;
   for (const document of documents.all()) {
+    if (diagnosticsEnabled) {
+      scheduleChecker(document);
+    } else {
+      clearCheckerState(document.uri);
+    }
     publishDiagnostics(document.uri);
   }
 });

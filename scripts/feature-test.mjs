@@ -1,6 +1,8 @@
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
+import * as fs from 'node:fs';
+import * as os from 'node:os';
 import * as path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const serverPath = process.env.FLEUR_SERVER_PATH ?? path.join(root, 'server/out/server.js');
@@ -448,6 +450,94 @@ check(
     crlfEdits?.[0]?.newText === 'func crlf() {\r\n    return 1;\r\n}\r\n',
     JSON.stringify(crlfEdits?.[0]?.newText ?? crlfEdits)
 );
+
+for (const uri of [validUri, invalidUri, moduleUri, modernUri, formatUri, tabsUri, crlfUri]) {
+    send({ jsonrpc: '2.0', method: 'textDocument/didClose', params: { textDocument: { uri } } });
+}
+await delay(50);
+
+const fleurRepo = path.resolve(root, '../fleur-lang');
+const fleurCli = path.join(fleurRepo, 'index.ts');
+const bunAvailable = spawnSync('bun', ['--version'], { stdio: 'ignore' }).status === 0;
+if (fs.existsSync(fleurCli) && bunAvailable) {
+    send({
+        jsonrpc: '2.0',
+        method: 'workspace/didChangeConfiguration',
+        params: {
+            settings: {
+                fleur: {
+                    checker: {
+                        enabled: true,
+                        command: 'bun',
+                        args: ['run', fleurCli, 'check', '--json', '--stdin'],
+                        debounceMs: 20,
+                        timeoutMs: 15000
+                    }
+                }
+            }
+        }
+    });
+    await delay(100);
+
+    const externalFile = path.join(os.tmpdir(), 'fleur-external-check.flr');
+    const externalUri = pathToFileURL(externalFile).toString();
+    send({
+        jsonrpc: '2.0',
+        method: 'textDocument/didOpen',
+        params: {
+            textDocument: {
+                uri: externalUri,
+                languageId: 'fleur',
+                version: 1,
+                text: 'const value = 1;\n'
+            }
+        }
+    });
+    await delay(1000);
+    check(
+        'external checker accepts valid buffer',
+        (diagnosticsByUri.get(externalUri) ?? []).length === 0,
+        JSON.stringify(diagnosticsByUri.get(externalUri))
+    );
+
+    send({
+        jsonrpc: '2.0',
+        method: 'textDocument/didChange',
+        params: {
+            textDocument: { uri: externalUri, version: 2 },
+            contentChanges: [{ text: 'func broken( {\n' }]
+        }
+    });
+    await delay(1500);
+    const externalDiagnostics = diagnosticsByUri.get(externalUri) ?? [];
+    check(
+        'external checker reports parser errors from unsaved buffer',
+        externalDiagnostics.some((entry) =>
+            entry.source === 'fleur' &&
+            /Expected parameter name/.test(entry.message) &&
+            entry.range.start.line === 0 &&
+            entry.range.start.character === 13
+        ),
+        JSON.stringify(externalDiagnostics)
+    );
+
+    send({
+        jsonrpc: '2.0',
+        method: 'textDocument/didChange',
+        params: {
+            textDocument: { uri: externalUri, version: 3 },
+            contentChanges: [{ text: 'const value = 2;\n' }]
+        }
+    });
+    await delay(1500);
+    check(
+        'external checker clears parser errors after the buffer is fixed',
+        (diagnosticsByUri.get(externalUri) ?? []).length === 0,
+        JSON.stringify(diagnosticsByUri.get(externalUri))
+    );
+} else {
+    console.log('skip external checker tests (bun or ../fleur-lang/index.ts not available)');
+}
 
 if (stderr.trim()) {
     console.log(`stderr:\n${stderr.trim()}`);

@@ -100,6 +100,7 @@ for (const file of files) {
     const uri = `file:///${file.replace(/\\/g, '/').replace(/^\/?/, '')}`;
     const lineCount = text.split(/\r\n|\r|\n/).length;
     const lastCharacter = text.split(/\r\n|\r|\n/).at(-1).length;
+    const hasCode = text.replace(/\/\/[^\r\n]*/g, '').trim().length > 0;
 
     notify('textDocument/didOpen', {
         textDocument: { uri, languageId: 'fleur', version: 1, text }
@@ -133,7 +134,7 @@ for (const file of files) {
     if (diagnostics.length > 0) {
         problems.push(`diagnostics: ${JSON.stringify(diagnostics)}`);
     }
-    if (!Array.isArray(symbols) || symbols.length === 0) {
+    if (!Array.isArray(symbols) || (hasCode && symbols.length === 0)) {
         problems.push('no document symbols');
     }
     if (completion != null && !Array.isArray(completion)) {
