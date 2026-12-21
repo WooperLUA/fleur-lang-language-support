@@ -217,7 +217,8 @@ const modernLines = [
     'ffi.',
     'const exponent = math::exp(1);',
     'const parsed = math::int("0x10") + math::float("1.24");',
-    'math::'
+    'math::',
+    'const cb = ffi::callback(func(x) x, "int(int)");'
 ];
 const modernUri = 'file:///C:/tmp/fleur-modern.flr';
 send({
@@ -309,9 +310,14 @@ const ffiCompletion = await request('textDocument/completion', {
     textDocument: { uri: modernUri },
     position: { line: 30, character: 5 }
 });
-check('ffi completion includes native helpers', ['open', 'close', 'read_string', 'read_bytes', 'write_bytes'].every((name) =>
+check('ffi completion includes native helpers', ['open', 'close', 'callback', 'close_callback', 'read_string', 'read_bytes', 'write_bytes'].every((name) =>
     ffiCompletion?.some((item) => item.label === name)
 ));
+const ffiCallbackHover = await request('textDocument/hover', {
+    textDocument: { uri: modernUri },
+    position: { line: 35, character: 18 }
+});
+check('ffi callback hover documents the signature argument', ffiCallbackHover?.contents?.value?.includes('ffi::callback(handler: Function, signature: String): Number'));
 const ffiPropertyCompletion = await request('textDocument/completion', {
     textDocument: { uri: modernUri },
     position: { line: 31, character: 4 }

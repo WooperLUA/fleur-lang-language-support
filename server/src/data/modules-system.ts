@@ -38,6 +38,8 @@ export const SYSTEM_MODULES: Record<string, ModuleSpec> = {
     ffi: module('ffi', 'Call functions from native C libraries.', [
         method('open', 'path: String, signatures: Map', 'Struct', 'Loads the native library at `path`. `signatures` maps symbol names to C-style signatures such as `"int(int)"`.'),
         method('close', 'lib: Struct', 'Null', 'Closes a library returned by `ffi::open`. Safe to call more than once.'),
+        method('callback', 'handler: Function, signature: String', 'Number', 'Wraps a Fleur function or procedure as a C function pointer with the given signature.'),
+        method('close_callback', 'ptr: Number', 'Null', 'Releases a callback created by `ffi::callback`. Do not use the pointer afterwards.'),
         method('read_string', 'ptr: Number, length?: Number', 'String', 'Reads a UTF-8 C string from the memory address `ptr`.'),
         method('read_bytes', 'ptr: Number, length: Number', 'Array', 'Reads `length` bytes from the memory address `ptr` and returns them as numbers.'),
         method('write_bytes', 'ptr: Number, bytes: Array', 'Null', 'Writes an array of byte values to the memory address `ptr`.')

@@ -8,7 +8,7 @@ snippets = ["./snippets/fleur.json"]
 
 [grammars.fleur]
 repository = "file:///C:/Users/under/Programming/typescript/fleur-lang-language-support/.grammar-repo"
-rev = "b76c542d8cdcf5c7048faed42757ee9d5875e690"
+rev = "d7948b1882c912cef31f97893ae8cb7008eb765a"
 
 [language_servers.fleur-lsp]
 name = "Fleur Language Server"

@@ -69,8 +69,10 @@ function resolveGrammarCheckout() {
     const remote = tryGit(['remote', 'get-url', 'origin'], root);
     const tracked =
         tryGit(['ls-files', '--error-unmatch', 'grammars/tree-sitter-fleur/src/parser.c'], root) !== undefined;
+    const grammarDirty =
+        tryGit(['status', '--porcelain', '--', 'grammars/tree-sitter-fleur'], root) !== '';
 
-    if (head && remote && tracked) {
+    if (head && remote && tracked && !grammarDirty) {
         return {
             repository: httpsRemote(remote),
             rev: head,

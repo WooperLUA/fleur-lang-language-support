@@ -1254,6 +1254,10 @@
             "named": true
           },
           {
+            "type": "break_statement",
+            "named": true
+          },
+          {
             "type": "call_expression",
             "named": true
           },
@@ -1262,11 +1266,31 @@
             "named": true
           },
           {
+            "type": "continue_statement",
+            "named": true
+          },
+          {
             "type": "expression_statement",
             "named": true
           },
           {
+            "type": "for_statement",
+            "named": true
+          },
+          {
+            "type": "function_declaration",
+            "named": true
+          },
+          {
             "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "if_statement",
+            "named": true
+          },
+          {
+            "type": "import_statement",
             "named": true
           },
           {
@@ -1298,6 +1322,10 @@
             "named": true
           },
           {
+            "type": "procedure_declaration",
+            "named": true
+          },
+          {
             "type": "range_expression",
             "named": true
           },
@@ -1314,7 +1342,19 @@
             "named": true
           },
           {
+            "type": "struct_declaration",
+            "named": true
+          },
+          {
             "type": "struct_literal",
+            "named": true
+          },
+          {
+            "type": "try_statement",
+            "named": true
+          },
+          {
+            "type": "type_alias_declaration",
             "named": true
           },
           {
@@ -1322,7 +1362,15 @@
             "named": true
           },
           {
+            "type": "variable_declaration",
+            "named": true
+          },
+          {
             "type": "when_expression",
+            "named": true
+          },
+          {
+            "type": "while_statement",
             "named": true
           }
         ]
@@ -2323,6 +2371,10 @@
             "named": true
           },
           {
+            "type": "break_statement",
+            "named": true
+          },
+          {
             "type": "call_expression",
             "named": true
           },
@@ -2331,11 +2383,31 @@
             "named": true
           },
           {
+            "type": "continue_statement",
+            "named": true
+          },
+          {
             "type": "expression_statement",
             "named": true
           },
           {
+            "type": "for_statement",
+            "named": true
+          },
+          {
+            "type": "function_declaration",
+            "named": true
+          },
+          {
             "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "if_statement",
+            "named": true
+          },
+          {
+            "type": "import_statement",
             "named": true
           },
           {
@@ -2367,6 +2439,10 @@
             "named": true
           },
           {
+            "type": "procedure_declaration",
+            "named": true
+          },
+          {
             "type": "range_expression",
             "named": true
           },
@@ -2383,7 +2459,19 @@
             "named": true
           },
           {
+            "type": "struct_declaration",
+            "named": true
+          },
+          {
             "type": "struct_literal",
+            "named": true
+          },
+          {
+            "type": "try_statement",
+            "named": true
+          },
+          {
+            "type": "type_alias_declaration",
             "named": true
           },
           {
@@ -2391,7 +2479,15 @@
             "named": true
           },
           {
+            "type": "variable_declaration",
+            "named": true
+          },
+          {
             "type": "when_expression",
+            "named": true
+          },
+          {
+            "type": "while_statement",
             "named": true
           }
         ]
@@ -2779,6 +2875,10 @@
             "named": true
           },
           {
+            "type": "break_statement",
+            "named": true
+          },
+          {
             "type": "call_expression",
             "named": true
           },
@@ -2787,11 +2887,31 @@
             "named": true
           },
           {
+            "type": "continue_statement",
+            "named": true
+          },
+          {
             "type": "expression_statement",
             "named": true
           },
           {
+            "type": "for_statement",
+            "named": true
+          },
+          {
+            "type": "function_declaration",
+            "named": true
+          },
+          {
             "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "if_statement",
+            "named": true
+          },
+          {
+            "type": "import_statement",
             "named": true
           },
           {
@@ -2823,6 +2943,10 @@
             "named": true
           },
           {
+            "type": "procedure_declaration",
+            "named": true
+          },
+          {
             "type": "range_expression",
             "named": true
           },
@@ -2839,7 +2963,19 @@
             "named": true
           },
           {
+            "type": "struct_declaration",
+            "named": true
+          },
+          {
             "type": "struct_literal",
+            "named": true
+          },
+          {
+            "type": "try_statement",
+            "named": true
+          },
+          {
+            "type": "type_alias_declaration",
             "named": true
           },
           {
@@ -2847,7 +2983,15 @@
             "named": true
           },
           {
+            "type": "variable_declaration",
+            "named": true
+          },
+          {
             "type": "when_expression",
+            "named": true
+          },
+          {
+            "type": "while_statement",
             "named": true
           }
         ]

@@ -156,10 +156,8 @@ module.exports = grammar({
         ),
 
         _function_body: ($) => choice(
-            $.block,
             seq('=>', field('value', $._expression), optional(';')),
-            $.return_statement,
-            $.expression_statement
+            $._statement
         ),
 
         parameters: ($) => seq(
