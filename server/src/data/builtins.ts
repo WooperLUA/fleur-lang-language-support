@@ -1,4 +1,4 @@
-import { method, type BuiltinTypeSpec, type MemberSpec } from './types';
+import { method, property, type BuiltinTypeSpec, type MemberSpec } from './types';
 
 const arrayInstance = [
     method('add', 'value: Any', 'Array', 'Appends a value and returns the array.'),
@@ -122,14 +122,15 @@ export const BUILTIN_TYPES: Record<string, BuiltinTypeSpec> = {
             method('new', 'start: Number, step: Number, end: Number', 'Range', 'Creates a stepped inclusive range.', true)
         ],
         instanceMethods: [
-            method('start', '', 'Number', 'Returns the first value of the range.'),
-            method('end', '', 'Number', 'Returns the last value of the range.'),
-            method('step', '', 'Number', 'Returns the step, or 1 when no step was given.'),
             method('contains', 'value: Number', 'Boolean', 'Returns true when `value` is inside the range.'),
             method('reverse', '', 'Range', 'Reverses the range in place and returns it.'),
             method('reversed', '', 'Range', 'Returns a reversed copy of the range.')
         ],
-        properties: []
+        properties: [
+            property('start', 'Number', 'The start (first element) of the range.'),
+            property('end', 'Number', 'The end (last element) of the range.'),
+            property('step', 'Number', 'The step of the range (defaults to `1` when not specified).')
+        ]
     },
     Error: {
         name: 'Error',
@@ -140,6 +141,9 @@ export const BUILTIN_TYPES: Record<string, BuiltinTypeSpec> = {
         instanceMethods: [
             method('throw', '', 'Never', 'Throws this error to the nearest catch block.')
         ],
-        properties: []
+        properties: [
+            property('message', 'String', 'The error message.'),
+            property('type', 'String', 'The error type (defaults to `Runtime`).')
+        ]
     }
 };

@@ -218,7 +218,17 @@ const modernLines = [
     'const exponent = math::exp(1);',
     'const parsed = math::int("0x10") + math::float("1.24");',
     'math::',
-    'const cb = ffi::callback(func(x) x, "int(int)");'
+    'const cb = ffi::callback(func(x) x, "int(int)");',
+    'const range = 1..2..10;',
+    'range.',
+    'range::',
+    'const err = Error::new("boom", "Custom");',
+    'err.',
+    'err::',
+    'range.start;',
+    'range.step;',
+    'err.message;',
+    'err.type;'
 ];
 const modernUri = 'file:///C:/tmp/fleur-modern.flr';
 send({
@@ -310,7 +320,7 @@ const ffiCompletion = await request('textDocument/completion', {
     textDocument: { uri: modernUri },
     position: { line: 30, character: 5 }
 });
-check('ffi completion includes native helpers', ['open', 'close', 'callback', 'close_callback', 'read_string', 'read_bytes', 'write_bytes'].every((name) =>
+check('ffi completion includes native helpers', ['open', 'close', 'alloc', 'calloc', 'realloc', 'free', 'alloc_string', 'callback', 'close_callback', 'read_string', 'read_bytes', 'write_bytes', 'read_u32', 'write_u32'].every((name) =>
     ffiCompletion?.some((item) => item.label === name)
 ));
 const ffiCallbackHover = await request('textDocument/hover', {
@@ -322,7 +332,9 @@ const ffiPropertyCompletion = await request('textDocument/completion', {
     textDocument: { uri: modernUri },
     position: { line: 31, character: 4 }
 });
-check('ffi property completion includes suffix', ffiPropertyCompletion?.some((item) => item.label === 'suffix'));
+check('ffi property completion includes suffix, pointer_size and libc', ['suffix', 'pointer_size', 'libc'].every((name) =>
+    ffiPropertyCompletion?.some((item) => item.label === name)
+));
 const expHover = await request('textDocument/hover', {
     textDocument: { uri: modernUri },
     position: { line: 32, character: 24 }
@@ -338,6 +350,63 @@ const mathCompletion = await request('textDocument/completion', {
     position: { line: 34, character: 6 }
 });
 check('math completion includes exp', mathCompletion?.some((item) => item.label === 'exp'));
+const rangePropertyCompletion = await request('textDocument/completion', {
+    textDocument: { uri: modernUri },
+    position: { line: 37, character: 6 }
+});
+check(
+    'range property completion includes start, end and step',
+    ['start', 'end', 'step'].every((name) => rangePropertyCompletion?.some((item) => item.label === name))
+);
+const rangeMethodCompletion = await request('textDocument/completion', {
+    textDocument: { uri: modernUri },
+    position: { line: 38, character: 7 }
+});
+check(
+    'range methods no longer include start, end or step',
+    ['contains', 'reverse', 'reversed'].every((name) => rangeMethodCompletion?.some((item) => item.label === name)) &&
+    ['start', 'end', 'step'].every((name) => !rangeMethodCompletion?.some((item) => item.label === name))
+);
+const errorPropertyCompletion = await request('textDocument/completion', {
+    textDocument: { uri: modernUri },
+    position: { line: 40, character: 4 }
+});
+check(
+    'error property completion includes message and type',
+    ['message', 'type'].every((name) => errorPropertyCompletion?.some((item) => item.label === name))
+);
+const errorMethodCompletion = await request('textDocument/completion', {
+    textDocument: { uri: modernUri },
+    position: { line: 41, character: 5 }
+});
+check(
+    'error method completion includes throw',
+    errorMethodCompletion?.some((item) => item.label === 'throw')
+);
+const rangeStartHover = await request('textDocument/hover', {
+    textDocument: { uri: modernUri },
+    position: { line: 42, character: 8 }
+});
+check(
+    'range property hover shows its type',
+    rangeStartHover?.contents?.value?.includes('Range.start: Number'),
+    JSON.stringify(rangeStartHover)
+);
+const rangeStepHover = await request('textDocument/hover', {
+    textDocument: { uri: modernUri },
+    position: { line: 43, character: 8 }
+});
+check('range step property hover demonstrates default', rangeStepHover?.contents?.value?.includes('Range.step: Number'));
+const errorMessageHover = await request('textDocument/hover', {
+    textDocument: { uri: modernUri },
+    position: { line: 44, character: 5 }
+});
+check('error message property hover shows its type', errorMessageHover?.contents?.value?.includes('Error.message: String'));
+const errorTypeHover = await request('textDocument/hover', {
+    textDocument: { uri: modernUri },
+    position: { line: 45, character: 5 }
+});
+check('error type property hover shows its type', errorTypeHover?.contents?.value?.includes('Error.type: String'));
 
 const formatUri = 'file:///C:/tmp/fleur-format.flr';
 const messyDocument = [
@@ -483,9 +552,45 @@ check(
     JSON.stringify(crlfEdits?.[0]?.newText ?? crlfEdits)
 );
 
-for (const uri of [validUri, invalidUri, moduleUri, modernUri, formatUri, tabsUri, crlfUri]) {
+const aliasProject = fs.mkdtempSync(path.join(os.tmpdir(), 'fleur-alias-'));
+fs.mkdirSync(path.join(aliasProject, 'src', 'nested'), { recursive: true });
+fs.writeFileSync(
+    path.join(aliasProject, 'fleur.json'),
+    JSON.stringify({ aliases: { '@': './src' } })
+);
+const aliasLibrary = path.join(aliasProject, 'src', 'lib.flr');
+fs.writeFileSync(aliasLibrary, 'pub const aliasValue = 42;\n');
+const aliasMain = path.join(aliasProject, 'src', 'nested', 'main.flr');
+const aliasText = 'import [aliasValue] in "@/lib.flr";\nconst x = aliasValue;\n';
+fs.writeFileSync(aliasMain, aliasText);
+const aliasUri = pathToFileURL(aliasMain).toString();
+send({
+    jsonrpc: '2.0',
+    method: 'textDocument/didOpen',
+    params: {
+        textDocument: {
+            uri: aliasUri,
+            languageId: 'fleur',
+            version: 1,
+            text: aliasText
+        }
+    }
+});
+await delay(100);
+const aliasDefinition = await request('textDocument/definition', {
+    textDocument: { uri: aliasUri },
+    position: { line: 1, character: 12 }
+});
+check(
+    'go to definition resolves fleur.json path aliases from the project root',
+    aliasDefinition?.uri === pathToFileURL(aliasLibrary).toString(),
+    JSON.stringify(aliasDefinition)
+);
+
+for (const uri of [validUri, invalidUri, moduleUri, modernUri, formatUri, tabsUri, crlfUri, aliasUri]) {
     send({ jsonrpc: '2.0', method: 'textDocument/didClose', params: { textDocument: { uri } } });
 }
+fs.rmSync(aliasProject, { recursive: true, force: true });
 await delay(50);
 
 const fleurRepo = path.resolve(root, '../fleur-lang');

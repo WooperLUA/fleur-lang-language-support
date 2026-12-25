@@ -26,7 +26,7 @@ export const KEYWORD_DOCS: Record<string, string> = {
     return: 'Returns a value from a function or method.',
     try: 'Starts a block whose errors are handled by the following `catch`.',
     catch: 'Catches an error thrown by the preceding `try` block.',
-    import: 'Imports names from another Fleur file: `import [Name] in "path";`.',
+    import: 'Imports names from another Fleur file: `import [Name] in "path";`. Paths may use aliases from the nearest `fleur.json`.',
     pub: 'Marks a declaration as public.',
     break: 'Exits the nearest loop.',
     continue: 'Skips to the next iteration of the nearest loop.',

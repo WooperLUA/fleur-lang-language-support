@@ -14,7 +14,7 @@ It combines a tree-sitter grammar (syntax highlighting, brackets, indentation, o
 - Member completions for modules (`math::`), struct methods (`point::`) and struct fields (`point.`).
 - Hover information for declarations, module members, struct members and standard-library APIs.
 - Signature help for functions, methods and constructors.
-- Go to definition for local symbols, struct members and imported files.
+- Go to definition for local symbols, struct members, imported files and `fleur.json` path aliases.
 - Document symbols and outline support for structs, fields, type aliases, methods, functions, variables and imports.
 - Conservative document formatting: normalizes indentation, operator/comma spacing, trailing whitespace and blank lines while preserving your line breaks, strings and comments.
 - Diagnostics for unterminated strings, unbalanced delimiters, stray `!` characters, invalid struct static calls and unknown module methods.

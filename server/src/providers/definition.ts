@@ -1,3 +1,5 @@
+import * as fs from 'node:fs';
+import * as nodePath from 'node:path';
 import * as vscode from 'vscode';
 import { getDocumentModel } from '../analysis/document';
 import { parseDocument, type DocumentModel } from '../analysis/model';
@@ -139,22 +141,22 @@ async function findImportedSymbol(
 
     const model = parseDocument(text);
     const struct = model.structs.get(name);
-    if (struct?.declared && isPublic(text, struct.start)) {
+    if (struct?.declared && isPublic(text, struct.nameStart)) {
         return locationInUri(uri, text, struct.nameStart, struct.nameEnd);
     }
 
     const alias = model.typeAliases.get(name);
-    if (alias && isPublic(text, alias.start)) {
+    if (alias && isPublic(text, alias.nameStart)) {
         return locationInUri(uri, text, alias.nameStart, alias.nameEnd);
     }
 
-    const func = model.functions.find((entry) => entry.name === name && isPublic(text, entry.start));
+    const func = model.functions.find((entry) => entry.name === name && isPublic(text, entry.nameStart));
     if (func) {
         return locationInUri(uri, text, func.nameStart, func.nameEnd);
     }
 
     const variable = model.variables.find(
-        (entry) => entry.name === name && (entry.kind === 'var' || entry.kind === 'const') && isPublic(text, entry.start)
+        (entry) => entry.name === name && (entry.kind === 'var' || entry.kind === 'const') && isPublic(text, entry.nameStart)
     );
     if (variable) {
         return locationInUri(uri, text, variable.nameStart, variable.nameEnd);
@@ -163,16 +165,81 @@ async function findImportedSymbol(
     return undefined;
 }
 
+interface ProjectConfig {
+    rootDir: string;
+    aliases: Record<string, string>;
+}
+
+function loadProjectConfig(startDir: string): ProjectConfig | undefined {
+    let currentDir = nodePath.resolve(startDir);
+    for (;;) {
+        const configPath = nodePath.join(currentDir, 'fleur.json');
+        if (fs.existsSync(configPath)) {
+            const aliases: Record<string, string> = {};
+            try {
+                const parsed = JSON.parse(fs.readFileSync(configPath, 'utf8')) as { aliases?: unknown };
+                if (parsed && typeof parsed === 'object' && parsed.aliases && typeof parsed.aliases === 'object') {
+                    for (const [alias, target] of Object.entries(parsed.aliases)) {
+                        if (typeof target === 'string') {
+                            aliases[alias] = target;
+                        }
+                    }
+                }
+            } catch {
+                // Ignore malformed project config and continue without aliases.
+            }
+            return { rootDir: currentDir, aliases };
+        }
+
+        const parentDir = nodePath.dirname(currentDir);
+        if (parentDir === currentDir) {
+            return undefined;
+        }
+        currentDir = parentDir;
+    }
+}
+
+function matchPathAlias(
+    source: string,
+    aliases: Record<string, string>
+): { alias: string; target: string } | undefined {
+    let matchedAlias = '';
+    let matchedTarget = '';
+
+    for (const [alias, target] of Object.entries(aliases)) {
+        if (!alias) {
+            continue;
+        }
+        if (source === alias || source.startsWith(`${alias}/`) || source.startsWith(`${alias}\\`)) {
+            if (alias.length > matchedAlias.length) {
+                matchedAlias = alias;
+                matchedTarget = target;
+            }
+        }
+    }
+
+    return matchedAlias ? { alias: matchedAlias, target: matchedTarget } : undefined;
+}
+
 function resolveImportUri(document: vscode.TextDocument, source: string): vscode.Uri | undefined {
-    if (document.uri.scheme !== 'file' || source.startsWith('@')) {
+    if (document.uri.scheme !== 'file') {
         return undefined;
     }
 
-    if (/^[A-Za-z]:[\\/]/.test(source)) {
+    const documentDir = nodePath.dirname(document.uri.fsPath);
+    const config = loadProjectConfig(documentDir);
+    const alias = config ? matchPathAlias(source, config.aliases) : undefined;
+    if (alias && config) {
+        const suffix = source.length > alias.alias.length ? source.slice(alias.alias.length + 1) : '';
+        const expandedTarget = suffix ? nodePath.join(alias.target, suffix) : alias.target;
+        return vscode.Uri.file(nodePath.resolve(config.rootDir, expandedTarget));
+    }
+
+    if (/^[A-Za-z]:[\\/]/.test(source) || source.startsWith('/') || source.startsWith('\\')) {
         return vscode.Uri.file(source);
     }
 
-    return vscode.Uri.joinPath(document.uri, '..', source);
+    return vscode.Uri.file(nodePath.resolve(documentDir, source));
 }
 
 function locationInUri(uri: vscode.Uri, text: string, start: number, end: number): vscode.Location {
@@ -200,6 +267,9 @@ function rangeInText(text: string, start: number, end: number): vscode.Range {
 }
 
 function isPublic(text: string, offset: number): boolean {
-    const lineStart = Math.max(text.lastIndexOf('\n', offset - 1) + 1, 0);
-    return /\bpub\s*$/.test(text.slice(lineStart, offset));
+    let start = offset - 1;
+    while (start >= 0 && !/[;{}\n]/.test(text[start]!)) {
+        start--;
+    }
+    return /^\s*pub\b/.test(text.slice(start + 1, offset));
 }

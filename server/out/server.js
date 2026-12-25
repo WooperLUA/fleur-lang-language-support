@@ -1071,8 +1071,8 @@ var require_semaphore = __commonJS({
         this._waiting = [];
       }
       lock(thunk) {
-        return new Promise((resolve2, reject) => {
-          this._waiting.push({ thunk, resolve: resolve2, reject });
+        return new Promise((resolve3, reject) => {
+          this._waiting.push({ thunk, resolve: resolve3, reject });
           this.runNext();
         });
       }
@@ -2562,9 +2562,9 @@ ${JSON.stringify(message, null, 4)}`);
           if (typeof cancellationStrategy.sender.enableCancellation === "function") {
             cancellationStrategy.sender.enableCancellation(requestMessage);
           }
-          return new Promise(async (resolve2, reject) => {
+          return new Promise(async (resolve3, reject) => {
             const resolveWithCleanup = (r) => {
-              resolve2(r);
+              resolve3(r);
               cancellationStrategy.sender.cleanup(id);
               disposable?.dispose();
             };
@@ -2975,10 +2975,10 @@ var require_ril = __commonJS({
         return api_1.Disposable.create(() => this.stream.off("end", listener));
       }
       write(data, encoding) {
-        return new Promise((resolve2, reject) => {
+        return new Promise((resolve3, reject) => {
           const callback = (error) => {
             if (error === void 0 || error === null) {
-              resolve2();
+              resolve3();
             } else {
               reject(error);
             }
@@ -3230,10 +3230,10 @@ var require_main = __commonJS({
     exports2.generateRandomPipeName = generateRandomPipeName;
     function createClientPipeTransport(pipeName, encoding = "utf-8") {
       let connectResolve;
-      const connected = new Promise((resolve2, _reject) => {
-        connectResolve = resolve2;
+      const connected = new Promise((resolve3, _reject) => {
+        connectResolve = resolve3;
       });
-      return new Promise((resolve2, reject) => {
+      return new Promise((resolve3, reject) => {
         let server = (0, net_1.createServer)((socket) => {
           server.close();
           connectResolve([
@@ -3244,7 +3244,7 @@ var require_main = __commonJS({
         server.on("error", reject);
         server.listen(pipeName, () => {
           server.removeListener("error", reject);
-          resolve2({
+          resolve3({
             onConnected: () => {
               return connected;
             }
@@ -3263,10 +3263,10 @@ var require_main = __commonJS({
     exports2.createServerPipeTransport = createServerPipeTransport;
     function createClientSocketTransport(port, encoding = "utf-8") {
       let connectResolve;
-      const connected = new Promise((resolve2, _reject) => {
-        connectResolve = resolve2;
+      const connected = new Promise((resolve3, _reject) => {
+        connectResolve = resolve3;
       });
-      return new Promise((resolve2, reject) => {
+      return new Promise((resolve3, reject) => {
         const server = (0, net_1.createServer)((socket) => {
           server.close();
           connectResolve([
@@ -3277,7 +3277,7 @@ var require_main = __commonJS({
         server.on("error", reject);
         server.listen(port, "127.0.0.1", () => {
           server.removeListener("error", reject);
-          resolve2({
+          resolve3({
             onConnected: () => {
               return connected;
             }
@@ -8063,8 +8063,8 @@ var require_server = __commonJS({
         if (value instanceof Promise) {
           return value;
         } else if (Is.thenable(value)) {
-          return new Promise((resolve2, reject) => {
-            value.then((resolved) => resolve2(resolved), (error) => reject(error));
+          return new Promise((resolve3, reject) => {
+            value.then((resolved) => resolve3(resolved), (error) => reject(error));
           });
         } else {
           return Promise.resolve(value);
@@ -8310,7 +8310,7 @@ var require_files = __commonJS({
     exports2.resolveModulePath = exports2.FileSystem = exports2.resolveGlobalYarnPath = exports2.resolveGlobalNodePath = exports2.resolve = exports2.uriToFilePath = void 0;
     var url = require("url");
     var path2 = require("path");
-    var fs2 = require("fs");
+    var fs3 = require("fs");
     var child_process_1 = require("child_process");
     function uriToFilePath(uri) {
       let parsed = url.parse(uri);
@@ -8334,7 +8334,7 @@ var require_files = __commonJS({
     function isWindows() {
       return process.platform === "win32";
     }
-    function resolve2(moduleName, nodePath2, cwd, tracer) {
+    function resolve3(moduleName, nodePath3, cwd, tracer) {
       const nodePathKey = "NODE_PATH";
       const app = [
         "var p = process;",
@@ -8353,15 +8353,15 @@ var require_files = __commonJS({
         "}",
         "});"
       ].join("");
-      return new Promise((resolve3, reject) => {
+      return new Promise((resolve4, reject) => {
         let env = process.env;
         let newEnv = /* @__PURE__ */ Object.create(null);
         Object.keys(env).forEach((key) => newEnv[key] = env[key]);
-        if (nodePath2 && fs2.existsSync(nodePath2)) {
+        if (nodePath3 && fs3.existsSync(nodePath3)) {
           if (newEnv[nodePathKey]) {
-            newEnv[nodePathKey] = nodePath2 + path2.delimiter + newEnv[nodePathKey];
+            newEnv[nodePathKey] = nodePath3 + path2.delimiter + newEnv[nodePathKey];
           } else {
-            newEnv[nodePathKey] = nodePath2;
+            newEnv[nodePathKey] = nodePath3;
           }
           if (tracer) {
             tracer(`NODE_PATH value is: ${newEnv[nodePathKey]}`);
@@ -8385,7 +8385,7 @@ var require_files = __commonJS({
             if (message2.c === "r") {
               cp.send({ c: "e" });
               if (message2.s) {
-                resolve3(message2.r);
+                resolve4(message2.r);
               } else {
                 reject(new Error(`Failed to resolve module: ${moduleName}`));
               }
@@ -8401,7 +8401,7 @@ var require_files = __commonJS({
         }
       });
     }
-    exports2.resolve = resolve2;
+    exports2.resolve = resolve3;
     function resolveGlobalNodePath(tracer) {
       let npmCommand = "npm";
       const env = /* @__PURE__ */ Object.create(null);
@@ -8497,7 +8497,7 @@ var require_files = __commonJS({
         if (process.platform === "win32") {
           _isCaseSensitive = false;
         } else {
-          _isCaseSensitive = !fs2.existsSync(__filename.toUpperCase()) || !fs2.existsSync(__filename.toLowerCase());
+          _isCaseSensitive = !fs3.existsSync(__filename.toUpperCase()) || !fs3.existsSync(__filename.toLowerCase());
         }
         return _isCaseSensitive;
       }
@@ -8511,22 +8511,22 @@ var require_files = __commonJS({
       }
       FileSystem2.isParent = isParent;
     })(FileSystem || (exports2.FileSystem = FileSystem = {}));
-    function resolveModulePath(workspaceRoot, moduleName, nodePath2, tracer) {
-      if (nodePath2) {
-        if (!path2.isAbsolute(nodePath2)) {
-          nodePath2 = path2.join(workspaceRoot, nodePath2);
+    function resolveModulePath(workspaceRoot, moduleName, nodePath3, tracer) {
+      if (nodePath3) {
+        if (!path2.isAbsolute(nodePath3)) {
+          nodePath3 = path2.join(workspaceRoot, nodePath3);
         }
-        return resolve2(moduleName, nodePath2, nodePath2, tracer).then((value) => {
-          if (FileSystem.isParent(nodePath2, value)) {
+        return resolve3(moduleName, nodePath3, nodePath3, tracer).then((value) => {
+          if (FileSystem.isParent(nodePath3, value)) {
             return value;
           } else {
             return Promise.reject(new Error(`Failed to load ${moduleName} from node path location.`));
           }
         }).then(void 0, (_error) => {
-          return resolve2(moduleName, resolveGlobalNodePath(tracer), workspaceRoot, tracer);
+          return resolve3(moduleName, resolveGlobalNodePath(tracer), workspaceRoot, tracer);
         });
       } else {
-        return resolve2(moduleName, resolveGlobalNodePath(tracer), workspaceRoot, tracer);
+        return resolve3(moduleName, resolveGlobalNodePath(tracer), workspaceRoot, tracer);
       }
     }
     exports2.resolveModulePath = resolveModulePath;
@@ -9654,14 +9654,15 @@ var BUILTIN_TYPES = {
       method("new", "start: Number, step: Number, end: Number", "Range", "Creates a stepped inclusive range.", true)
     ],
     instanceMethods: [
-      method("start", "", "Number", "Returns the first value of the range."),
-      method("end", "", "Number", "Returns the last value of the range."),
-      method("step", "", "Number", "Returns the step, or 1 when no step was given."),
       method("contains", "value: Number", "Boolean", "Returns true when `value` is inside the range."),
       method("reverse", "", "Range", "Reverses the range in place and returns it."),
       method("reversed", "", "Range", "Returns a reversed copy of the range.")
     ],
-    properties: []
+    properties: [
+      property("start", "Number", "The start (first element) of the range."),
+      property("end", "Number", "The end (last element) of the range."),
+      property("step", "Number", "The step of the range (defaults to `1` when not specified).")
+    ]
   },
   Error: {
     name: "Error",
@@ -9672,7 +9673,10 @@ var BUILTIN_TYPES = {
     instanceMethods: [
       method("throw", "", "Never", "Throws this error to the nearest catch block.")
     ],
-    properties: []
+    properties: [
+      property("message", "String", "The error message."),
+      property("type", "String", "The error type (defaults to `Runtime`).")
+    ]
   }
 };
 
@@ -9834,8 +9838,9 @@ var META_MODULES = {
 };
 
 // server/src/data/modules-system.ts
+var FFI_MEMORY_TYPES = ["u8", "i8", "u16", "i16", "u32", "i32", "u64", "i64", "f32", "f64", "ptr"];
 var SYSTEM_MODULES = {
-  file: module2("file", "File-system operations.", [
+  file: module2("file", "File-system operations. Paths support aliases from the nearest `fleur.json`.", [
     method("read", "path: String, encoding?: String", "String|Array", 'Reads a file. Defaults to UTF-8; pass `"bytes"` to receive an Array of bytes.'),
     method("write", "path: String, bytes: String|Array, encoding?: String", "Null", "Writes to a file, overwriting existing content."),
     method("append", "path: String, bytes: String|Array, encoding?: String", "Null", "Appends to a file."),
@@ -9844,7 +9849,7 @@ var SYSTEM_MODULES = {
     method("join_path", "...parts: String", "String", "Joins path segments into one path string."),
     method("rename", "old_path: String, new_path: String", "Null", "Renames a file.")
   ]),
-  dir: module2("dir", "Directory-system operations.", [
+  dir: module2("dir", "Directory-system operations. Paths support aliases from the nearest `fleur.json`.", [
     method("read", "path: String", "Array", "Returns the paths of the entries in the directory at `path`."),
     method("make", "path: String", "Null", "Creates a directory."),
     method("exists", "path: String", "Boolean", "Returns true if a directory exists at `path`."),
@@ -9866,21 +9871,35 @@ var SYSTEM_MODULES = {
     property("binary", "String", 'The string `"binary"`.'),
     property("hex", "String", 'The string `"hex"`.')
   ]),
-  ffi: module2("ffi", "Call functions from native C libraries.", [
-    method("open", "path: String, signatures: Map", "Struct", 'Loads the native library at `path`. `signatures` maps symbol names to C-style signatures such as `"int(int)"`.'),
+  ffi: module2("ffi", "Call functions from native C libraries. Includes C runtime access, memory allocation and typed memory helpers.", [
+    method("open", "path: String, signatures: Map", "Struct", 'Loads the native library at `path`, which may use a `fleur.json` alias. `signatures` maps symbol names to C-style signatures such as `"int(int)"`.'),
     method("close", "lib: Struct", "Null", "Closes a library returned by `ffi::open`. Safe to call more than once."),
+    method("alloc", "size: Number", "Number", "Allocates `size` uninitialized bytes with C `malloc` and returns the pointer address."),
+    method("calloc", "count: Number, size: Number", "Number", "Allocates zero-initialized memory with C `calloc` and returns the pointer address."),
+    method("realloc", "ptr: Number|Null, size: Number", "Number", "Resizes a C allocation and returns the new pointer address. `ptr` may be `null` to allocate fresh memory."),
+    method("free", "ptr: Number|Null", "Null", "Frees memory with C `free`. Accepts `null` or `0` as a no-op."),
+    method("alloc_string", "str: String", "Number", "Allocates a null-terminated UTF-8 copy of `str` and returns its pointer. Release it with `ffi::free`."),
+    method("read_string", "ptr: Number, length?: Number", "String", "Reads a UTF-8 C string from `ptr`. An optional byte length limits how much is read."),
+    method("write_string", "ptr: Number, str: String, offset?: Number", "Null", "Writes a null-terminated UTF-8 string to `ptr + offset`."),
+    method("read_bytes", "ptr: Number, length: Number, offset?: Number", "Array", "Reads `length` bytes from `ptr + offset` and returns them as numbers."),
+    method("write_bytes", "ptr: Number, bytes: Array, offset?: Number", "Null", "Writes an array of byte values to `ptr + offset`."),
+    ...FFI_MEMORY_TYPES.map(
+      (type) => method(`read_${type}`, "ptr: Number, offset?: Number", "Number", `Reads a little-endian \`${type}\` value from \`ptr + offset\`.`)
+    ),
+    ...FFI_MEMORY_TYPES.map(
+      (type) => method(`write_${type}`, `ptr: Number, value: ${type === "ptr" ? "Number|Null" : "Number"}, offset?: Number`, "Null", `Writes a little-endian \`${type}\` value to \`ptr + offset\`.`)
+    ),
     method("callback", "handler: Function, signature: String", "Number", "Wraps a Fleur function or procedure as a C function pointer with the given signature."),
-    method("close_callback", "ptr: Number", "Null", "Releases a callback created by `ffi::callback`. Do not use the pointer afterwards."),
-    method("read_string", "ptr: Number, length?: Number", "String", "Reads a UTF-8 C string from the memory address `ptr`."),
-    method("read_bytes", "ptr: Number, length: Number", "Array", "Reads `length` bytes from the memory address `ptr` and returns them as numbers."),
-    method("write_bytes", "ptr: Number, bytes: Array", "Null", "Writes an array of byte values to the memory address `ptr`.")
+    method("close_callback", "ptr: Number", "Null", "Releases a callback created by `ffi::callback`. Do not use the pointer afterwards.")
   ], [
-    property("suffix", "String", "Platform-specific dynamic library extension without the leading dot (`dll`, `so`, or `dylib`).")
+    property("suffix", "String", "Platform-specific dynamic library extension without the leading dot (`dll`, `so`, or `dylib`)."),
+    property("pointer_size", "Number", "Pointer width in bytes for the current platform (`8` on 64-bit, `4` on 32-bit)."),
+    property("libc", "String", "Path or name of the platform C runtime library, ready to pass to `ffi::open`.")
   ]),
   os: module2("os", "Operating-system and process information.", [
     method("exit", "code: Number", "Null", "Exits the current process with `code`."),
     method("exec", "command: String", "String", "Runs a shell command and returns its standard output."),
-    method("change_cwd", "path: String", "String", "Changes the current working directory to `path`.")
+    method("change_cwd", "path: String", "String", "Changes the current working directory to `path`, which may use a `fleur.json` alias.")
   ], [
     property("platform", "String", 'The current platform, such as `"win32"` or `"linux"`.'),
     property("homedir", "String", "The current user home directory."),
@@ -9956,7 +9975,7 @@ var KEYWORD_DOCS = {
   return: "Returns a value from a function or method.",
   try: "Starts a block whose errors are handled by the following `catch`.",
   catch: "Catches an error thrown by the preceding `try` block.",
-  import: 'Imports names from another Fleur file: `import [Name] in "path";`.',
+  import: 'Imports names from another Fleur file: `import [Name] in "path";`. Paths may use aliases from the nearest `fleur.json`.',
   pub: "Marks a declaration as public.",
   break: "Exits the nearest loop.",
   continue: "Skips to the next iteration of the nearest loop.",
@@ -11194,7 +11213,7 @@ function startCheck(options, filePath, text) {
   let settled = false;
   let cancelled = false;
   let timer;
-  const promise = new Promise((resolve2) => {
+  const promise = new Promise((resolve3) => {
     const finish = (result) => {
       if (settled) {
         return;
@@ -11204,7 +11223,7 @@ function startCheck(options, filePath, text) {
         clearTimeout(timer);
         timer = void 0;
       }
-      resolve2(result);
+      resolve3(result);
     };
     try {
       const directory = path.dirname(filePath);
@@ -11357,7 +11376,7 @@ function getMemberContext(document, position, model) {
   const wordRange = document.getWordRangeAtPosition(position, /[A-Za-z_][A-Za-z0-9_]*/);
   if (wordRange) {
     const before = document.getText(new Range(new Position(0, 0), wordRange.start));
-    const match = /([A-Za-z_][A-Za-z0-9_]*(?:\s*(?:\.|::)\s*[A-Za-z_][A-Za-z0-9_]*)*)\s*(\.|::)\s*$/.exec(before);
+    const match = /([A-Za-z_][A-Za-z0-9_]*(?:\s*(?:\.|::)[ \t]*[A-Za-z_][A-Za-z0-9_]*)*)\s*(\.|::)[ \t]*$/.exec(before);
     if (match) {
       return {
         receiver: match[1],
@@ -11808,6 +11827,8 @@ function propertyDocumentation(owner, spec) {
 }
 
 // server/src/providers/definition.ts
+var fs2 = __toESM(require("node:fs"));
+var nodePath2 = __toESM(require("node:path"));
 var FleurDefinitionProvider = class {
   async provideDefinition(document, position) {
     const model = getDocumentModel(document);
@@ -11900,33 +11921,83 @@ async function findImportedSymbol(document, source, name) {
   }
   const model = parseDocument(text);
   const struct = model.structs.get(name);
-  if (struct?.declared && isPublic(text, struct.start)) {
+  if (struct?.declared && isPublic(text, struct.nameStart)) {
     return locationInUri(uri, text, struct.nameStart, struct.nameEnd);
   }
   const alias = model.typeAliases.get(name);
-  if (alias && isPublic(text, alias.start)) {
+  if (alias && isPublic(text, alias.nameStart)) {
     return locationInUri(uri, text, alias.nameStart, alias.nameEnd);
   }
-  const func = model.functions.find((entry) => entry.name === name && isPublic(text, entry.start));
+  const func = model.functions.find((entry) => entry.name === name && isPublic(text, entry.nameStart));
   if (func) {
     return locationInUri(uri, text, func.nameStart, func.nameEnd);
   }
   const variable = model.variables.find(
-    (entry) => entry.name === name && (entry.kind === "var" || entry.kind === "const") && isPublic(text, entry.start)
+    (entry) => entry.name === name && (entry.kind === "var" || entry.kind === "const") && isPublic(text, entry.nameStart)
   );
   if (variable) {
     return locationInUri(uri, text, variable.nameStart, variable.nameEnd);
   }
   return void 0;
 }
+function loadProjectConfig(startDir) {
+  let currentDir = nodePath2.resolve(startDir);
+  for (; ; ) {
+    const configPath = nodePath2.join(currentDir, "fleur.json");
+    if (fs2.existsSync(configPath)) {
+      const aliases = {};
+      try {
+        const parsed = JSON.parse(fs2.readFileSync(configPath, "utf8"));
+        if (parsed && typeof parsed === "object" && parsed.aliases && typeof parsed.aliases === "object") {
+          for (const [alias, target] of Object.entries(parsed.aliases)) {
+            if (typeof target === "string") {
+              aliases[alias] = target;
+            }
+          }
+        }
+      } catch {
+      }
+      return { rootDir: currentDir, aliases };
+    }
+    const parentDir = nodePath2.dirname(currentDir);
+    if (parentDir === currentDir) {
+      return void 0;
+    }
+    currentDir = parentDir;
+  }
+}
+function matchPathAlias(source, aliases) {
+  let matchedAlias = "";
+  let matchedTarget = "";
+  for (const [alias, target] of Object.entries(aliases)) {
+    if (!alias) {
+      continue;
+    }
+    if (source === alias || source.startsWith(`${alias}/`) || source.startsWith(`${alias}\\`)) {
+      if (alias.length > matchedAlias.length) {
+        matchedAlias = alias;
+        matchedTarget = target;
+      }
+    }
+  }
+  return matchedAlias ? { alias: matchedAlias, target: matchedTarget } : void 0;
+}
 function resolveImportUri(document, source) {
-  if (document.uri.scheme !== "file" || source.startsWith("@")) {
+  if (document.uri.scheme !== "file") {
     return void 0;
   }
-  if (/^[A-Za-z]:[\\/]/.test(source)) {
+  const documentDir = nodePath2.dirname(document.uri.fsPath);
+  const config = loadProjectConfig(documentDir);
+  const alias = config ? matchPathAlias(source, config.aliases) : void 0;
+  if (alias && config) {
+    const suffix = source.length > alias.alias.length ? source.slice(alias.alias.length + 1) : "";
+    const expandedTarget = suffix ? nodePath2.join(alias.target, suffix) : alias.target;
+    return Uri.file(nodePath2.resolve(config.rootDir, expandedTarget));
+  }
+  if (/^[A-Za-z]:[\\/]/.test(source) || source.startsWith("/") || source.startsWith("\\")) {
     return Uri.file(source);
   }
-  return Uri.joinPath(document.uri, "..", source);
+  return Uri.file(nodePath2.resolve(documentDir, source));
 }
 function locationInUri(uri, text, start, end) {
   return new Location(uri, rangeInText(text, start, end));
@@ -11949,8 +12020,11 @@ function rangeInText(text, start, end) {
   return new Range(startLine, startCharacter, endLine, endCharacter);
 }
 function isPublic(text, offset) {
-  const lineStart = Math.max(text.lastIndexOf("\n", offset - 1) + 1, 0);
-  return /\bpub\s*$/.test(text.slice(lineStart, offset));
+  let start = offset - 1;
+  while (start >= 0 && !/[;{}\n]/.test(text[start])) {
+    start--;
+  }
+  return /^\s*pub\b/.test(text.slice(start + 1, offset));
 }
 
 // server/src/providers/diagnostics.ts

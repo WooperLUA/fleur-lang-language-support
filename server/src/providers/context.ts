@@ -32,7 +32,7 @@ export function getMemberContext(
 
     if (wordRange) {
         const before = document.getText(new vscode.Range(new vscode.Position(0, 0), wordRange.start));
-        const match = /([A-Za-z_][A-Za-z0-9_]*(?:\s*(?:\.|::)\s*[A-Za-z_][A-Za-z0-9_]*)*)\s*(\.|::)\s*$/.exec(before);
+        const match = /([A-Za-z_][A-Za-z0-9_]*(?:\s*(?:\.|::)[ \t]*[A-Za-z_][A-Za-z0-9_]*)*)\s*(\.|::)[ \t]*$/.exec(before);
         if (match) {
             return {
                 receiver: match[1]!,
